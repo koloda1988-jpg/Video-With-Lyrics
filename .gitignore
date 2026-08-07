@@ -1,0 +1,11 @@
+﻿backup/
+.venv/
+__pycache__/
+*.pyc
+lyric_gui/work/
+webui_output/
+webui_uploads/
+
+# Local media samples
+male.mp4
+male.mp3

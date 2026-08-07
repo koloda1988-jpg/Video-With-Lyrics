@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lyric Video Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0f0e13;
+    --surface: #1a1822;
+    --surface-2: #221f2b;
+    --line: #322e3d;
+    --text: #f3f1ec;
+    --muted: #8b879a;
+    --accent: #ffc857;
+    --accent-dim: #7a6531;
+    --ok: #5ee6c8;
+    --danger: #ff6b6b;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 500px at 50% -10%, #221c2e 0%, var(--bg) 60%);
+    color:var(--text);
+    font-family:'Inter', system-ui, sans-serif;
+    min-height:100vh;
+    padding:48px 20px 80px;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:720px;margin:0 auto;}
+
+  /* ---- HERO: sam sobie demonstruje efekt ---- */
+  .hero{text-align:center;margin-bottom:44px;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    color:var(--accent);
+    text-transform:uppercase;
+    margin-bottom:14px;
+  }
+  .hero h1{
+    font-family:'Sora',sans-serif;
+    font-weight:800;
+    font-size:clamp(30px,6vw,50px);
+    line-height:1.08;
+    margin:0 0 12px;
+    letter-spacing:-0.01em;
+  }
+  .hero h1 span{
+    display:inline-block;
+    opacity:0;
+    transform:translateY(14px) scale(.85);
+    filter:blur(2px);
+    animation:popin .55s cubic-bezier(.2,.9,.3,1.3) forwards;
+  }
+  .hero h1 span.accent{color:var(--accent);}
+  @keyframes popin{
+    to{opacity:1;transform:translateY(0) scale(1);filter:blur(0);}
+  }
+  .hero p{color:var(--muted);font-size:15px;max-width:480px;margin:0 auto;}
+
+  /* ---- CARD / FORM ---- */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:28px;
+    margin-bottom:20px;
+  }
+  .card h2{
+    font-family:'Sora',sans-serif;
+    font-size:14px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--muted);
+    margin:0 0 18px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .card h2 .num{
+    color:var(--accent);
+    font-family:'JetBrains Mono',monospace;
+  }
+
+  .preset-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:end;}
+  .mini-btn{
+    padding:10px 12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);
+    border-radius:8px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:12.5px;
+  }
+  .mini-btn:hover{border-color:var(--accent);}
+
+  /* dropzone */
+  .dropzone{
+    border:1.5px dashed var(--line);
+    border-radius:10px;
+    padding:28px 16px;
+    text-align:center;
+    cursor:pointer;
+    transition:.15s border-color, .15s background;
+    position:relative;
+  }
+  .dropzone:hover, .dropzone.drag{
+    border-color:var(--accent);
+    background:rgba(255,200,87,.05);
+  }
+  .dropzone input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+  .dropzone .fname{font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:13px;margin-top:6px;word-break:break-all;}
+  .dropzone .hint{color:var(--muted);font-size:13px;}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;
+    font-family:'JetBrains Mono',monospace;letter-spacing:.02em;
+  }
+  select, input[type=text], input[type=number], textarea{
+    width:100%;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:10px 12px;
+    border-radius:8px;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    outline:none;
+  }
+  textarea{resize:vertical;min-height:120px;line-height:1.5;}
+  select:focus, input:focus, textarea:focus{border-color:var(--accent);}
+  input[type=color]{
+    width:100%;height:40px;background:var(--surface-2);
+    border:1px solid var(--line);border-radius:8px;padding:3px;cursor:pointer;
+  }
+  .radio-row{display:flex;gap:8px;}
+  .radio-row label{
+    flex:1;text-align:center;padding:10px;border:1px solid var(--line);
+    border-radius:8px;cursor:pointer;font-size:13px;color:var(--muted);
+    background:var(--surface-2);
+  }
+  .radio-row input{display:none;}
+  .radio-row input:checked + span{color:var(--bg);}
+  .radio-row label:has(input:checked){background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600;}
+  .checkbox-row{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13.5px;}
+  .checkbox-row input{width:16px;height:16px;accent-color:var(--accent);}
+
+  details.advanced{margin-top:4px;}
+  details.advanced summary{
+    cursor:pointer;color:var(--accent);font-size:13px;
+    font-family:'JetBrains Mono',monospace;list-style:none;
+    display:flex;align-items:center;gap:6px;
+  }
+  details.advanced summary::before{content:"▸";transition:.15s transform;}
+  details.advanced[open] summary::before{transform:rotate(90deg);}
+  details.advanced .grid{margin-top:16px;}
+
+  /* submit */
+  .submit-btn{
+    width:100%;padding:16px;border:none;border-radius:10px;
+    background:var(--accent);color:#1a1305;font-weight:700;font-size:15px;
+    font-family:'Sora',sans-serif;cursor:pointer;transition:.15s transform,.15s opacity;
+  }
+  .submit-btn:hover{transform:translateY(-1px);}
+  .submit-btn:disabled{opacity:.5;cursor:default;transform:none;}
+
+  /* log console */
+  .console{
+    background:#08070a;border:1px solid var(--line);border-radius:10px;
+    padding:16px;font-family:'JetBrains Mono',monospace;font-size:12.5px;
+    color:#c9c5d4;height:220px;overflow-y:auto;white-space:pre-wrap;
+    line-height:1.6;
+  }
+  .console .dot{
+    display:inline-block;width:8px;height:8px;border-radius:50%;
+    background:var(--accent);margin-right:8px;animation:pulse 1s infinite ease-in-out;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.25;}}
+
+  .status-bar{display:flex;align-items:center;gap:10px;margin-bottom:14px;color:var(--muted);font-size:13px;}
+  .status-main{display:inline-flex;align-items:center;gap:10px;}
+
+  .preview-wrap{
+    margin-top:8px;
+    background:#0a090e;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:12px;
+  }
+  .preview-canvas{
+    width:100%;
+    display:block;
+    border-radius:8px;
+    border:1px solid #2a2534;
+    background:
+      linear-gradient(120deg, #13101a 0%, #191424 50%, #1f1830 100%);
+  }
+  .preview-metrics{
+    margin-top:10px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--muted);
+    line-height:1.7;
+  }
+
+  .tilt-ball-wrap{
+    margin-top:8px;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:10px;
+  }
+  .tilt-ball-canvas{
+    width:100%;
+    max-width:280px;
+    aspect-ratio:1/1;
+    display:block;
+    margin:0 auto;
+    border-radius:10px;
+    border:1px solid #3a3348;
+    background:radial-gradient(circle at 30% 25%, #2b2640 0%, #1a1728 55%, #11101a 100%);
+    cursor:grab;
+  }
+  .tilt-ball-canvas.dragging{cursor:grabbing;}
+  .tilt-ball-hint{
+    margin-top:8px;
+    text-align:left;
+    color:var(--muted);
+    font-size:12px;
+    font-family:'JetBrains Mono',monospace;
+    line-height:1.6;
+  }
+
+  .result{
+    display:none;text-align:center;padding:22px;border-radius:10px;
+    background:rgba(94,230,200,.08);border:1px solid rgba(94,230,200,.35);
+  }
+  .result.show{display:block;}
+  .result h3{color:var(--ok);font-family:'Sora',sans-serif;margin:0 0 8px;}
+  .result p{color:var(--muted);font-size:13px;margin:0 0 16px;}
+  .download-btn{
+    display:inline-block;padding:12px 26px;background:var(--ok);color:#062622;
+    border-radius:8px;font-weight:700;text-decoration:none;font-family:'Sora',sans-serif;
+  }
+  .error-box{
+    display:none;background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.35);
+    color:var(--danger);padding:14px 16px;border-radius:10px;font-size:13.5px;margin-bottom:14px;
+  }
+  .error-box.show{display:block;}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px;font-family:'JetBrains Mono',monospace;}
+
+  #genForm{display:block;}
+
+  @media (min-width: 1320px){
+    body{padding:14px 14px 18px; overflow-y:hidden;}
+    .wrap{max-width:calc(100vw - 28px);}
+    .hero{margin-bottom:10px;}
+    .hero .eyebrow{margin-bottom:6px;}
+    .hero h1{font-size:clamp(18px,2.2vw,30px);margin-bottom:6px;}
+    .hero p{display:none;}
+
+    #genForm{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      grid-template-rows:repeat(3,minmax(0,1fr));
+      grid-template-areas:
+        "preset audio style"
+        "video trans style"
+        "video lyrics advanced";
+      gap:10px;
+      align-items:stretch;
+      align-content:stretch;
+      height:calc(100vh - 255px);
+      min-height:520px;
+    }
+
+    #genForm .card{margin-bottom:0;padding:14px;height:100%;overflow:auto;}
+    #genForm .card h2{margin-bottom:12px;}
+    #genForm .field{margin-bottom:10px;}
+    #genForm .grid{gap:10px;}
+    #genForm textarea{min-height:70px;}
+
+    #genForm > .card:nth-of-type(1){grid-area:preset;}
+    #genForm > .card:nth-of-type(2){grid-area:audio;}
+    #genForm > .card:nth-of-type(3){grid-area:style;}
+    #genForm > .card:nth-of-type(4){grid-area:video;}
+    #genForm > .card:nth-of-type(5){grid-area:trans;}
+    #genForm > .card:nth-of-type(6){grid-area:lyrics;}
+    #genForm > .card:nth-of-type(7){grid-area:advanced;}
+
+    #genForm > .submit-btn{
+      position:fixed;
+      right:14px;
+      bottom:14px;
+      width:340px;
+      height:58px;
+      margin:0;
+      border-radius:12px;
+      font-size:16px;
+      z-index:120;
+      box-shadow:0 10px 24px rgba(0,0,0,.35);
+    }
+
+    #progressCard{
+      position:fixed;
+      left:14px;
+      width:min(52vw, 760px);
+      bottom:14px;
+      margin:0 !important;
+      z-index:110;
+      max-height:var(--drawer-max-height, 24vh);
+      height:min(190px, var(--drawer-max-height, 24vh));
+      overflow:hidden;
+      transition:height .18s ease;
+      display:none;
+    }
+
+    #progressCard.drawer-collapsed{height:48px;}
+
+    #progressCard .status-bar{
+      margin-bottom:8px;
+      justify-content:space-between;
+      cursor:pointer;
+      user-select:none;
+    }
+
+    #progressCard.drawer-collapsed .status-bar{margin-bottom:0;}
+
+    #progressCard .console{
+      height:calc(100% - 46px);
+      min-height:120px;
+      overflow-y:auto;
+    }
+
+    #progressCard.drawer-collapsed .console{display:none;}
+
+    #result{
+      position:fixed;
+      right:14px;
+      bottom:82px;
+      width:340px;
+      z-index:130;
+    }
+
+    footer{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">// lokalny generator lyric-video</div>
+    <h1 id="heroTitle"></h1>
+    <p>Wgraj audio z wokalem, dostaniesz animowane napisy słowo-po-słowie na przezroczystym tle — gotowe do wrzucenia w DaVinci Resolve. Wszystko liczy się offline, na Twoim sprzęcie.</p>
+  </div>
+
+  <div class="error-box" id="errorBox"></div>
+
+  <form id="genForm">
+
+    <div class="card">
+      <h2><span class="num">00</span> Presety</h2>
+      <div class="preset-row">
+        <div class="field" style="margin-bottom:0;">
+          <label>Nazwa presetu</label>
+          <input type="text" id="presetName" placeholder="np. rap_tiktok_dynamic">
+        </div>
+        <button type="button" class="mini-btn" id="savePresetBtn">Zapisz preset</button>
+        <button type="button" class="mini-btn" id="loadPresetBtn">Wczytaj preset</button>
+      </div>
+      <div class="field" style="margin-top:12px;margin-bottom:0;">
+        <label>Dostępne presety</label>
+        <select id="presetSelect">
+          <option value="">-- wybierz preset --</option>
+        </select>
+      </div>
+      <div class="hint" style="text-align:left;margin-top:8px;">Presety zapisują się jako JSON w folderze lyric_gui/presets. Plik audio nie jest częścią presetu.</div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">01</span> Audio</h2>
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="audioInput" name="audio" accept="audio/*" required>
+        <div class="hint">Przeciągnij plik audio tutaj albo kliknij, żeby wybrać</div>
+        <div class="fname" id="fname"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">02</span> Wygląd napisów</h2>
+      <div class="grid">
+        <div class="field">
+          <label>Font (zainstalowany w systemie)</label>
+          <input type="text" name="font" value="Anton" list="fontSuggestions">
+          <datalist id="fontSuggestions">
+            <option value="Anton">
+            <option value="Bebas Neue">
+            <option value="Archivo Black">
+            <option value="Impact">
+            <option value="Arial Black">
+          </datalist>
+          <div class="hint" style="text-align:left;margin-top:4px;">Anton to darmowy font z Google Fonts (fonts.google.com) – zainstaluj go w Windows, żeby był widoczny tutaj.</div>
+        </div>
+        <div class="field">
+          <label>Rozmiar czcionki</label>
+          <input type="number" name="fontsize" value="150">
+        </div>
+        <div class="field">
+          <label>Kąt przechylenia (stopnie)</label>
+          <input type="number" name="tilt" value="-8" step="1">
+          <div class="hint" style="text-align:left;margin-top:4px;">Duże kąty (&gt;20°) razem z długimi liniami mogą wypychać tekst poza kadr — trzymaj wtedy "Max słów w linijce" nisko.</div>
+        </div>
+        <div class="field">
+          <label>Odchylenie do tyłu/przodu (oś X)</label>
+          <input type="number" name="tilt_x" value="-12" step="1">
+          <div class="hint" style="text-align:left;margin-top:4px;">Ujemne wartości zwykle dają efekt odchylenia "do tyłu".</div>
+        </div>
+        <div class="field">
+          <label>Obrót boczny (oś Y)</label>
+          <input type="number" name="tilt_y" value="10" step="1">
+        </div>
+        <div class="field">
+          <label>Manipulator osi (kulka 3D)</label>
+          <div class="tilt-ball-wrap">
+            <canvas id="tiltBall" class="tilt-ball-canvas" width="320" height="320"></canvas>
+            <div class="tilt-ball-hint">
+              LPM + przeciągnij: oś X/Y<br>
+              Kółko myszy nad kulką: oś Z<br>
+              Dwuklik: reset X/Y/Z do 0
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>Tryb dynamiki</label>
+          <select name="dynamic_mode">
+            <option value="random">Losowy dynamiczny (jak male.mp4)</option>
+            <option value="static" selected>Stały (bez losowych wariantów)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Kolor tekstu</label>
+          <input type="color" name="color" value="#ffffff">
+        </div>
+        <div class="field">
+          <label>Kolor obrysu</label>
+          <input type="color" name="outline" value="#000000">
+        </div>
+        <div class="field">
+          <label>Pozycja</label>
+          <select name="alignment">
+            <option value="7" selected>Góra, lewa (jak referencja)</option>
+            <option value="2">Dół, na środku</option>
+            <option value="5">Środek ekranu</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Margines pionowy (px)</label>
+          <input type="number" name="margin_v" value="100">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">03</span> Wideo</h2>
+      <div class="grid">
+        <div class="field">
+          <label>Rozdzielczość</label>
+          <select id="resPreset">
+            <option value="1280x720" selected>1280 × 720 — male.mp4 (referencja)</option>
+            <option value="1920x1080">1920 × 1080 — poziomo (16:9)</option>
+            <option value="1080x1920">1080 × 1920 — pionowo (Reels/TikTok)</option>
+            <option value="3840x2160">3840 × 2160 — 4K poziomo</option>
+            <option value="1080x1080">1080 × 1080 — kwadrat</option>
+            <option value="custom">Własna...</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Klatki na sekundę</label>
+          <input type="number" name="fps" value="25">
+        </div>
+      </div>
+      <div class="grid" id="customRes" style="display:none;">
+        <div class="field"><label>Szerokość</label><input type="number" name="width" value="1280"></div>
+        <div class="field"><label>Wysokość</label><input type="number" name="height" value="720"></div>
+      </div>
+
+      <div class="field" style="margin-top:6px;margin-bottom:0;">
+        <label>Podgląd napisów przed generacją</label>
+        <div class="preview-wrap">
+          <canvas id="fontPreview" class="preview-canvas" width="960" height="540"></canvas>
+          <div id="previewMetrics" class="preview-metrics"></div>
+        </div>
+        <div class="hint" style="text-align:left;margin-top:8px;">To podgląd orientacyjny układu i rozmiaru. Ostateczny wygląd może się minimalnie różnić przez render ASS/ffmpeg.</div>
+      </div>
+
+      <div class="field" style="margin-top:12px;margin-bottom:10px;">
+        <label>Krótki render podglądu</label>
+        <div class="checkbox-row" style="margin-bottom:10px;">
+          <input type="checkbox" id="previewMode" name="preview_mode">
+          <label for="previewMode">Włącz szybki podgląd (krótki fragment zamiast całego utworu)</label>
+        </div>
+        <div class="grid" id="previewOpts">
+          <div class="field">
+            <label>Długość podglądu (s)</label>
+            <input type="number" name="preview_duration_sec" value="10" min="3" max="30" step="1">
+          </div>
+          <div class="field">
+            <label>Początek podglądu</label>
+            <select name="preview_start_mode" id="previewStartMode">
+              <option value="middle" selected>Środek utworu</option>
+              <option value="manual">Ręcznie</option>
+            </select>
+          </div>
+          <div class="field" id="previewStartWrap" style="display:none;">
+            <label>Start podglądu (s)</label>
+            <input type="number" name="preview_start_sec" value="0" min="0" step="1">
+          </div>
+        </div>
+        <div class="hint" style="text-align:left;margin-top:6px;">Tryb „Środek utworu” robi krótki render ze środka piosenki i po zakończeniu pokazuje od razu odtwarzacz MP4 w sekcji „Gotowe”.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">04</span> Transkrypcja</h2>
+      <div class="field">
+        <label>Model Whisper</label>
+        <select name="model">
+          <option value="tiny">tiny — najszybszy, mniej dokładny</option>
+          <option value="base">base</option>
+          <option value="small" selected>small — dobry balans</option>
+          <option value="medium">medium — wolniejszy, dokładniejszy</option>
+          <option value="large-v3">large-v3 — najdokładniejszy, najwolniejszy</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Urządzenie</label>
+        <div class="radio-row">
+          <label><input type="radio" name="device" value="cuda" checked><span>GPU (CUDA)</span></label>
+          <label><input type="radio" name="device" value="cpu"><span>CPU</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label>Język</label>
+        <select name="language">
+          <option value="pl" selected>Polski</option>
+          <option value="en">English</option>
+          <option value="auto">Auto-detekcja</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Przesunięcie synchronizacji (ms)</label>
+        <input type="number" name="sync_offset" value="0" step="50">
+        <div class="hint" style="text-align:left;margin-top:4px;">Dodatnie wartości opóźniają napisy, ujemne przyspieszają.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="num">05</span> Tekst piosenki <span style="color:var(--muted);text-transform:none;letter-spacing:0;font-weight:400;">(opcjonalnie)</span></h2>
+      <div class="field" style="margin-bottom:8px;">
+        <label>Wklej tekst piosenki</label>
+        <textarea name="lyrics_text" placeholder="Wklej tu pełny tekst piosenki (zwrotki, refren...) - pomoże to Whisperowi lepiej rozpoznać słowa i poprawi ich pisownię. Znaczniki czasu i tak są liczone na podstawie audio, więc kolejność linijek w tekście nie musi być idealna."></textarea>
+      </div>
+      <div class="hint" style="text-align:left;">Opcjonalne, ale pomaga zwłaszcza gdy Whisper gubi/przekręca słowa. Tekst jest używany jako podpowiedź (initial_prompt) i do korekty pisowni rozpoznanych słów — czas pojawiania się słów nadal wyznacza wyłącznie audio.</div>
+
+      <div class="field" style="margin-top:12px;margin-bottom:8px;">
+        <label>Plik korekt timingu (JSON, opcjonalnie)</label>
+        <input type="file" name="timings_json" id="timingsJsonInput" accept=".json,application/json">
+      </div>
+      <div class="hint" style="text-align:left;">Jeśli podasz plik korekt, render użyje tych czasów i słów zamiast nowej transkrypcji. Bez pliku wszystko działa automatycznie jak dotąd.</div>
+    </div>
+
+    <div class="card">
+      <details class="advanced" open>
+        <summary>Zaawansowane</summary>
+        <div class="grid">
+          <div class="field">
+            <label>Max słów w linijce</label>
+            <input type="number" name="max_words" value="5">
+          </div>
+          <div class="field">
+            <label>Linijek na blok</label>
+            <input type="number" name="lines_per_block" value="2" min="1" max="6" step="1">
+          </div>
+          <div class="field">
+            <label>Przerwa nowego bloku (s)</label>
+            <input type="number" name="block_gap" value="0.55" min="0.05" max="5" step="0.05">
+          </div>
+          <div class="field">
+            <label>Czas animacji pop-in (ms)</label>
+            <input type="number" name="pop_ms" value="150">
+          </div>
+        </div>
+        <div class="checkbox-row" style="margin-bottom:10px;">
+          <input type="checkbox" id="noAudio" name="no_audio">
+          <label for="noAudio">Nie dołączaj ścieżki audio do wyniku</label>
+        </div>
+        <div class="checkbox-row" style="margin-bottom:10px;">
+          <input type="checkbox" id="capsToggle" name="caps" checked>
+          <label for="capsToggle">Napisy CAPS LOCK (WIELKIE LITERY)</label>
+        </div>
+        <div class="checkbox-row" style="margin-bottom:10px;">
+          <input type="checkbox" id="randomTiltLines" name="random_tilt_lines" checked>
+          <label for="randomTiltLines">Losowy kąt nachylenia dla każdej linijki</label>
+        </div>
+        <div class="checkbox-row" style="margin-bottom:10px;">
+          <input type="checkbox" id="glowToggle" name="glow">
+          <label for="glowToggle">Glow (poświata)</label>
+        </div>
+        <div class="checkbox-row" style="margin-bottom:10px;">
+          <input type="checkbox" id="wobbleToggle" name="wobble" checked>
+          <label for="wobbleToggle">Wspólne odchylenie 3D po skompletowaniu bloku linijek</label>
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label>Kolor glow</label>
+            <input type="color" name="glow_color" value="#FFD700">
+          </div>
+          <div class="field">
+            <label>Siła glow</label>
+            <input type="number" name="glow_strength" value="12" min="0" max="80" step="1">
+          </div>
+          <div class="field">
+            <label>Amplituda odchylenia 3D (°)</label>
+            <input type="number" name="wobble_amplitude" value="3" min="0" max="25" step="0.5">
+          </div>
+          <div class="field">
+            <label>Prędkość wobble (ms/cykl)</label>
+            <input type="number" name="wobble_speed" value="600" min="120" max="3000" step="20">
+          </div>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="vadFilter" name="vad_filter">
+          <label for="vadFilter">Filtr ciszy (VAD) — włącz tylko dla czystej mowy bez muzyki, dla śpiewu/rapu zostaw wyłączone</label>
+        </div>
+      </details>
+    </div>
+
+    <button type="button" class="mini-btn" id="quickPreviewBtn" style="margin-bottom:10px;width:100%;padding:13px 14px;font-size:14px;">Generuj krótki fragment</button>
+    <button type="submit" class="submit-btn" id="submitBtn">Generuj napisy</button>
+  </form>
+
+  <div class="card" id="progressCard" style="display:none;margin-top:20px;">
+    <div class="status-bar" id="logBar">
+      <span class="status-main"><span class="dot"></span><span id="statusText">Uruchamianie...</span></span>
+      <button type="button" class="mini-btn" id="logToggleBtn">Ukryj</button>
+    </div>
+    <div class="console" id="console"></div>
+  </div>
+
+  <div class="result" id="result">
+    <h3>Gotowe</h3>
+    <p>Napisy wyrenderowane. Pobierz plik i wrzuć go na track nad swoim tłem w Resolve.</p>
+    <div id="previewPlayerWrap" style="display:none;margin-top:12px;">
+      <video id="previewPlayer" controls style="width:100%;max-width:720px;border-radius:10px;background:#000"></video>
+    </div>
+    <a class="download-btn" id="downloadBtn" href="#">Pobierz napisy.mov</a>
+    <a class="download-btn" id="timingsBtn" href="#" style="margin-left:8px;background:#7bd4ff;color:#062135;">Pobierz timing_korekty.json</a>
+  </div>
+
+  <footer>make_lyrics.py &middot; render lokalny, nic nie opuszcza Twojego komputera</footer>
+</div>
+
+<script>
+// --- hero pop-in demo (czysto dekoracyjne, pokazuje efekt tego co robi skrypt) ---
+const words = ["TWOJE","SŁOWA", "OŻYWAJĄ", "NA", "EKRANIE"];
+const accentIdx = 2;
+document.getElementById('heroTitle').innerHTML = words.map((w,i)=>
+  `<span style="animation-delay:${i*0.12+0.15}s" class="${i===accentIdx?'accent':''}">${w}</span>`
+).join(' ');
+
+// --- dropzone ---
+const dropzone = document.getElementById('dropzone');
+const audioInput = document.getElementById('audioInput');
+const fname = document.getElementById('fname');
+audioInput.addEventListener('change', ()=>{
+  if(audioInput.files[0]) fname.textContent = audioInput.files[0].name;
+});
+['dragover','dragenter'].forEach(evt=>dropzone.addEventListener(evt, e=>{e.preventDefault();dropzone.classList.add('drag');}));
+['dragleave','drop'].forEach(evt=>dropzone.addEventListener(evt, e=>{dropzone.classList.remove('drag');}));
+dropzone.addEventListener('drop', e=>{
+  e.preventDefault();
+  if(e.dataTransfer.files[0]){
+    audioInput.files = e.dataTransfer.files;
+    fname.textContent = e.dataTransfer.files[0].name;
+  }
+});
+
+// --- resolution preset ---
+const resPreset = document.getElementById('resPreset');
+const customRes = document.getElementById('customRes');
+const widthInput = document.querySelector('input[name=width]');
+const heightInput = document.querySelector('input[name=height]');
+resPreset.addEventListener('change', ()=>{
+  if(resPreset.value === 'custom'){
+    customRes.style.display = 'grid';
+  } else {
+    customRes.style.display = 'none';
+    const [w,h] = resPreset.value.split('x');
+    widthInput.value = w; heightInput.value = h;
+  }
+});
+
+// --- form submit + SSE progress ---
+const form = document.getElementById('genForm');
+const submitBtn = document.getElementById('submitBtn');
+const quickPreviewBtn = document.getElementById('quickPreviewBtn');
+const progressCard = document.getElementById('progressCard');
+const consoleEl = document.getElementById('console');
+const statusText = document.getElementById('statusText');
+const result = document.getElementById('result');
+const errorBox = document.getElementById('errorBox');
+const downloadBtn = document.getElementById('downloadBtn');
+const timingsBtn = document.getElementById('timingsBtn');
+const logBar = document.getElementById('logBar');
+const logToggleBtn = document.getElementById('logToggleBtn');
+const presetNameInput = document.getElementById('presetName');
+const presetSelect = document.getElementById('presetSelect');
+const savePresetBtn = document.getElementById('savePresetBtn');
+const loadPresetBtn = document.getElementById('loadPresetBtn');
+const previewMode = document.getElementById('previewMode');
+const previewStartMode = document.getElementById('previewStartMode');
+const previewStartWrap = document.getElementById('previewStartWrap');
+const previewPlayerWrap = document.getElementById('previewPlayerWrap');
+const previewPlayer = document.getElementById('previewPlayer');
+const fontPreview = document.getElementById('fontPreview');
+const previewMetrics = document.getElementById('previewMetrics');
+const tiltBall = document.getElementById('tiltBall');
+
+const previewCtx = fontPreview.getContext('2d');
+const tiltBallCtx = tiltBall ? tiltBall.getContext('2d') : null;
+let logDrawerExpanded = true;
+
+function setLogDrawerExpanded(expanded){
+  logDrawerExpanded = !!expanded;
+  progressCard.classList.toggle('drawer-collapsed', !logDrawerExpanded);
+  if(logToggleBtn) logToggleBtn.textContent = logDrawerExpanded ? 'Ukryj' : 'Pokaż';
+}
+
+function updateLogDrawerMaxHeight(){
+  if(window.innerWidth < 1320) return;
+  const videoCard = document.querySelector('#genForm > .card:nth-of-type(4)');
+  if(!videoCard) return;
+  const top = videoCard.getBoundingClientRect().top;
+  const bottomPadding = 14;
+  const available = Math.max(120, Math.floor(top - bottomPadding - 6));
+  progressCard.style.setProperty('--drawer-max-height', `${available}px`);
+  if(logDrawerExpanded){
+    const desired = Math.min(190, available);
+    progressCard.style.height = `${desired}px`;
+  }
+}
+
+function toInt(v, fallback){
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function toFloat(v, fallback){
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function previewAnchorPx(alignment, marginV, frameW, frameH){
+  let x = Math.round(frameW * 0.5);
+  let y = alignment === 5 ? Math.round(frameH * 0.5) : Math.max(0, frameH - marginV);
+  if(alignment === 7){
+    x = Math.round(frameW * 0.06);
+    y = Math.round(frameH * 0.15);
+  }
+  return {x, y};
+}
+
+function drawPreview(){
+  if(!previewCtx) return;
+
+  const frameW = Math.max(320, toInt(widthInput.value, 1920));
+  const frameH = Math.max(320, toInt(heightInput.value, 1080));
+  const font = (form.querySelector('[name="font"]')?.value || 'Anton').trim() || 'Anton';
+  const fontSize = Math.max(12, toInt(form.querySelector('[name="fontsize"]')?.value, 100));
+  const tilt = toFloat(form.querySelector('[name="tilt"]')?.value, 0);
+  const tiltX = toFloat(form.querySelector('[name="tilt_x"]')?.value, 0);
+  const tiltY = toFloat(form.querySelector('[name="tilt_y"]')?.value, 0);
+  const alignment = toInt(form.querySelector('[name="alignment"]')?.value, 2);
+  const marginV = Math.max(0, toInt(form.querySelector('[name="margin_v"]')?.value, 140));
+  const color = form.querySelector('[name="color"]')?.value || '#ffffff';
+  const outline = form.querySelector('[name="outline"]')?.value || '#000000';
+  const dynamicMode = form.querySelector('[name="dynamic_mode"]')?.value || 'random';
+  const capsEnabled = !!form.querySelector('[name="caps"]')?.checked;
+
+  const cw = fontPreview.width;
+  const ch = fontPreview.height;
+  previewCtx.clearRect(0, 0, cw, ch);
+
+  const grad = previewCtx.createLinearGradient(0, 0, cw, ch);
+  grad.addColorStop(0, '#14101d');
+  grad.addColorStop(0.5, '#1c1630');
+  grad.addColorStop(1, '#11131f');
+  previewCtx.fillStyle = grad;
+  previewCtx.fillRect(0, 0, cw, ch);
+
+  const sx = cw / frameW;
+  const sy = ch / frameH;
+  const s = Math.min(sx, sy);
+  const contentW = Math.round(frameW * s);
+  const contentH = Math.round(frameH * s);
+  const ox = Math.round((cw - contentW) / 2);
+  const oy = Math.round((ch - contentH) / 2);
+
+  previewCtx.fillStyle = 'rgba(255,255,255,0.03)';
+  previewCtx.fillRect(ox, oy, contentW, contentH);
+  previewCtx.strokeStyle = 'rgba(255,255,255,0.18)';
+  previewCtx.lineWidth = 1;
+  previewCtx.strokeRect(ox + 0.5, oy + 0.5, contentW - 1, contentH - 1);
+
+  const anchor = previewAnchorPx(alignment, marginV, frameW, frameH);
+  const ax = ox + anchor.x * s;
+  const ay = oy + anchor.y * s;
+
+  previewCtx.strokeStyle = 'rgba(255,200,87,0.6)';
+  previewCtx.beginPath();
+  previewCtx.moveTo(ax - 10, ay);
+  previewCtx.lineTo(ax + 10, ay);
+  previewCtx.moveTo(ax, ay - 10);
+  previewCtx.lineTo(ax, ay + 10);
+  previewCtx.stroke();
+
+  const sampleBase = 'To jest podglad napisu';
+  const sample = capsEnabled ? sampleBase.toUpperCase() : sampleBase;
+  const pxSize = Math.max(8, fontSize * s);
+  const strokeW = Math.max(1.5, 6 * s);
+  const angle = dynamicMode === 'static' ? tilt : 0;
+  const radX = tiltX * Math.PI / 180;
+  const radY = tiltY * Math.PI / 180;
+
+  // Canvas 2D nie ma prawdziwej perspektywy 3D, wiec robimy czytelna
+  // symulacje osi X/Y przez skale + shear, zeby podglad reagowal jak ASS frx/fry.
+  const scaleX3D = clamp(Math.cos(radY), 0.55, 1);
+  const scaleY3D = clamp(Math.cos(radX), 0.55, 1);
+  const shearX3D = Math.sin(radY) * 0.28;
+  const shearY3D = -Math.sin(radX) * 0.22;
+
+  previewCtx.save();
+  previewCtx.translate(ax, ay);
+  previewCtx.rotate(angle * Math.PI / 180);
+  previewCtx.transform(scaleX3D, shearY3D, shearX3D, scaleY3D, 0, 0);
+  previewCtx.font = `700 ${pxSize}px "${font}", "Arial Black", sans-serif`;
+  previewCtx.textAlign = 'center';
+  previewCtx.textBaseline = alignment === 5 ? 'middle' : 'alphabetic';
+  previewCtx.lineJoin = 'round';
+  previewCtx.lineWidth = strokeW;
+  previewCtx.strokeStyle = outline;
+  previewCtx.fillStyle = color;
+  previewCtx.strokeText(sample, 0, 0);
+  previewCtx.fillText(sample, 0, 0);
+
+  const metrics = previewCtx.measureText(sample);
+  const textW = metrics.width;
+  const bboxH = Math.max(pxSize, (metrics.actualBoundingBoxAscent || pxSize * 0.8) + (metrics.actualBoundingBoxDescent || pxSize * 0.2));
+  previewCtx.strokeStyle = 'rgba(94,230,200,0.6)';
+  previewCtx.lineWidth = 1;
+  previewCtx.strokeRect(-textW / 2, -bboxH * 0.78, textW, bboxH);
+  previewCtx.restore();
+
+  const modeLabel = dynamicMode === 'random'
+    ? 'Losowy (w renderze kolejne linijki zmieniaja wejscie/kat/rozmiar)'
+    : 'Staly';
+  previewMetrics.innerHTML = [
+    `Rozdzielczosc kadru: <b>${frameW} x ${frameH}</b>`,
+    `Pozycja kotwicy: <b>x=${anchor.x}, y=${anchor.y}</b> (alignment=${alignment}, margin_v=${marginV})`,
+    `Czcionka: <b>${font}</b> | Rozmiar: <b>${fontSize}px</b> | Tryb: <b>${modeLabel}</b>`,
+    `Szerokosc probki: <b>${Math.round(textW / s)}px</b> | Obrys: <b>${Math.round(strokeW / s)}px</b> | Tilt Z: <b>${Math.round(angle)}deg</b> | Tilt X: <b>${Math.round(tiltX)}deg</b> | Tilt Y: <b>${Math.round(tiltY)}deg</b>`,
+    `CAPS LOCK: <b>${capsEnabled ? 'wlaczony' : 'wylaczony'}</b>`
+  ].join('<br>');
+}
+
+function clamp(n, min, max){
+  return Math.min(max, Math.max(min, n));
+}
+
+function getTiltInputs(){
+  return {
+    x: form.querySelector('[name="tilt_x"]'),
+    y: form.querySelector('[name="tilt_y"]'),
+    z: form.querySelector('[name="tilt"]'),
+  };
+}
+
+function drawTiltBall(){
+  if(!tiltBallCtx) return;
+
+  const w = tiltBall.width;
+  const h = tiltBall.height;
+  const cx = w / 2;
+  const cy = h / 2;
+  const r = Math.min(w, h) * 0.38;
+
+  const {x, y, z} = getTiltInputs();
+  const tiltX = toFloat(x?.value, 0);
+  const tiltY = toFloat(y?.value, 0);
+  const tiltZ = toFloat(z?.value, 0);
+
+  tiltBallCtx.clearRect(0, 0, w, h);
+
+  const bg = tiltBallCtx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.2, cx, cy, r * 1.2);
+  bg.addColorStop(0, '#3a3354');
+  bg.addColorStop(0.55, '#1f1a30');
+  bg.addColorStop(1, '#12101b');
+  tiltBallCtx.fillStyle = bg;
+  tiltBallCtx.beginPath();
+  tiltBallCtx.arc(cx, cy, r, 0, Math.PI * 2);
+  tiltBallCtx.fill();
+
+  tiltBallCtx.strokeStyle = 'rgba(255,255,255,0.20)';
+  tiltBallCtx.lineWidth = 1;
+  tiltBallCtx.beginPath();
+  tiltBallCtx.arc(cx, cy, r, 0, Math.PI * 2);
+  tiltBallCtx.stroke();
+
+  tiltBallCtx.strokeStyle = 'rgba(255,255,255,0.12)';
+  tiltBallCtx.beginPath();
+  tiltBallCtx.ellipse(cx, cy, r, r * 0.4, 0, 0, Math.PI * 2);
+  tiltBallCtx.stroke();
+  tiltBallCtx.beginPath();
+  tiltBallCtx.moveTo(cx - r, cy);
+  tiltBallCtx.lineTo(cx + r, cy);
+  tiltBallCtx.moveTo(cx, cy - r);
+  tiltBallCtx.lineTo(cx, cy + r);
+  tiltBallCtx.stroke();
+
+  const px = cx + (clamp(tiltY, -35, 35) / 35) * r;
+  const py = cy - (clamp(tiltX, -35, 35) / 35) * r;
+
+  tiltBallCtx.strokeStyle = 'rgba(255,200,87,0.7)';
+  tiltBallCtx.lineWidth = 1.5;
+  tiltBallCtx.beginPath();
+  tiltBallCtx.moveTo(cx, cy);
+  tiltBallCtx.lineTo(px, py);
+  tiltBallCtx.stroke();
+
+  tiltBallCtx.fillStyle = '#ffc857';
+  tiltBallCtx.beginPath();
+  tiltBallCtx.arc(px, py, 7, 0, Math.PI * 2);
+  tiltBallCtx.fill();
+
+  tiltBallCtx.fillStyle = 'rgba(255,255,255,0.9)';
+  tiltBallCtx.font = '12px JetBrains Mono';
+  tiltBallCtx.textAlign = 'center';
+  tiltBallCtx.fillText(`X:${Math.round(tiltX)}  Y:${Math.round(tiltY)}  Z:${Math.round(tiltZ)}`, cx, h - 16);
+}
+
+function initTiltBall(){
+  if(!tiltBall || !tiltBallCtx) return;
+
+  const {x, y, z} = getTiltInputs();
+  let dragging = false;
+
+  function updateFromPointer(clientX, clientY){
+    const rect = tiltBall.getBoundingClientRect();
+    const cx = rect.width / 2;
+    const cy = rect.height / 2;
+    const r = Math.min(rect.width, rect.height) * 0.38;
+
+    const dx = clientX - rect.left - cx;
+    const dy = clientY - rect.top - cy;
+
+    const nx = clamp(dx / r, -1, 1);
+    const ny = clamp(dy / r, -1, 1);
+
+    y.value = String(Math.round(nx * 35));
+    x.value = String(Math.round(-ny * 35));
+
+    drawTiltBall();
+    drawPreview();
+  }
+
+  tiltBall.addEventListener('mousedown', (ev)=>{
+    dragging = true;
+    tiltBall.classList.add('dragging');
+    updateFromPointer(ev.clientX, ev.clientY);
+  });
+
+  window.addEventListener('mousemove', (ev)=>{
+    if(!dragging) return;
+    updateFromPointer(ev.clientX, ev.clientY);
+  });
+
+  window.addEventListener('mouseup', ()=>{
+    dragging = false;
+    tiltBall.classList.remove('dragging');
+  });
+
+  tiltBall.addEventListener('wheel', (ev)=>{
+    ev.preventDefault();
+    const current = toFloat(z.value, 0);
+    const delta = ev.deltaY > 0 ? -1 : 1;
+    z.value = String(Math.round(clamp(current + delta, -45, 45)));
+    drawTiltBall();
+    drawPreview();
+  }, { passive: false });
+
+  tiltBall.addEventListener('dblclick', ()=>{
+    x.value = '0';
+    y.value = '0';
+    z.value = '0';
+    drawTiltBall();
+    drawPreview();
+  });
+
+  [x, y, z].forEach(el=>{
+    el?.addEventListener('input', drawTiltBall);
+    el?.addEventListener('change', drawTiltBall);
+  });
+
+  drawTiltBall();
+}
+
+const PRESET_KEYS = [
+  'font','fontsize','tilt','tilt_x','tilt_y','dynamic_mode','color','outline','alignment','margin_v',
+  'fps','width','height','model','device','language','sync_offset','lyrics_text','max_words','lines_per_block','block_gap','pop_ms','preview_mode','preview_duration_sec','preview_start_mode','preview_start_sec','no_audio','caps','random_tilt_lines','glow','glow_color','glow_strength','wobble','wobble_amplitude','wobble_speed','vad_filter'
+];
+
+async function refreshPresets(){
+  try{
+    const resp = await fetch('/presets');
+    const data = await resp.json();
+    if(!resp.ok) return;
+    const current = presetSelect.value;
+    presetSelect.innerHTML = '<option value="">-- wybierz preset --</option>';
+    (data.presets || []).forEach(name=>{
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      presetSelect.appendChild(opt);
+    });
+    if(current && (data.presets || []).includes(current)) presetSelect.value = current;
+  }catch(_e){}
+}
+
+function collectPresetValues(){
+  const values = {};
+  PRESET_KEYS.forEach(key=>{
+    const el = form.querySelector(`[name="${key}"]`);
+    if(!el) return;
+    if(el.type === 'checkbox') values[key] = !!el.checked;
+    else if(el.type === 'radio'){
+      const picked = form.querySelector(`[name="${key}"]:checked`);
+      if(picked) values[key] = picked.value;
+    } else values[key] = el.value;
+  });
+  values.res_preset = resPreset.value;
+  return values;
+}
+
+function applyPresetValues(values){
+  PRESET_KEYS.forEach(key=>{
+    if(!(key in values)) return;
+    const el = form.querySelector(`[name="${key}"]`);
+    if(!el) return;
+    if(el.type === 'checkbox') el.checked = !!values[key];
+    else if(el.type === 'radio'){
+      const target = form.querySelector(`[name="${key}"][value="${values[key]}"]`);
+      if(target) target.checked = true;
+    } else el.value = values[key];
+  });
+
+  if(values.res_preset){
+    resPreset.value = values.res_preset;
+    resPreset.dispatchEvent(new Event('change'));
+  }
+
+  drawPreview();
+}
+
+savePresetBtn.addEventListener('click', async ()=>{
+  const rawName = presetNameInput.value.trim() || presetSelect.value;
+  if(!rawName){
+    showError('Podaj nazwę presetu.');
+    return;
+  }
+  try{
+    const resp = await fetch('/presets', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name: rawName, values: collectPresetValues()})
+    });
+    const data = await resp.json();
+    if(!resp.ok){
+      showError(data.error || 'Nie udało się zapisać presetu.');
+      return;
+    }
+    presetNameInput.value = data.name;
+    await refreshPresets();
+    presetSelect.value = data.name;
+  }catch(_e){
+    showError('Błąd zapisu presetu.');
+  }
+});
+
+loadPresetBtn.addEventListener('click', async ()=>{
+  const name = (presetNameInput.value.trim() || presetSelect.value).trim();
+  if(!name){
+    showError('Wybierz lub wpisz nazwę presetu do wczytania.');
+    return;
+  }
+  try{
+    const resp = await fetch('/presets/' + encodeURIComponent(name));
+    const data = await resp.json();
+    if(!resp.ok){
+      showError(data.error || 'Nie udało się wczytać presetu.');
+      return;
+    }
+    applyPresetValues(data.values || {});
+    presetNameInput.value = data.name;
+    presetSelect.value = data.name;
+  }catch(_e){
+    showError('Błąd odczytu presetu.');
+  }
+});
+
+presetSelect.addEventListener('change', ()=>{
+  if(presetSelect.value) presetNameInput.value = presetSelect.value;
+});
+
+refreshPresets();
+
+if(logBar){
+  logBar.addEventListener('click', (ev)=>{
+    if(ev.target === logToggleBtn) return;
+    setLogDrawerExpanded(!logDrawerExpanded);
+  });
+}
+if(logToggleBtn){
+  logToggleBtn.addEventListener('click', (ev)=>{
+    ev.preventDefault();
+    ev.stopPropagation();
+    setLogDrawerExpanded(!logDrawerExpanded);
+  });
+}
+
+form.querySelectorAll('input, select, textarea').forEach(el=>{
+  el.addEventListener('input', drawPreview);
+  el.addEventListener('change', drawPreview);
+});
+
+drawPreview();
+initTiltBall();
+updateLogDrawerMaxHeight();
+window.addEventListener('resize', updateLogDrawerMaxHeight);
+
+if(previewStartMode){
+  const syncPreviewModeUi = ()=>{
+    const manual = previewStartMode.value === 'manual';
+    previewStartWrap.style.display = manual ? 'block' : 'none';
+  };
+  previewStartMode.addEventListener('change', syncPreviewModeUi);
+  syncPreviewModeUi();
+}
+
+async function startRender(forceQuickPreview = false){
+  errorBox.classList.remove('show');
+  result.classList.remove('show');
+  previewPlayerWrap.style.display = 'none';
+  previewPlayer.removeAttribute('src');
+  previewPlayer.load();
+  consoleEl.textContent = '';
+  submitBtn.disabled = true;
+  if(quickPreviewBtn) quickPreviewBtn.disabled = true;
+  submitBtn.textContent = 'Renderowanie...';
+  progressCard.style.display = 'block';
+  setLogDrawerExpanded(true);
+  updateLogDrawerMaxHeight();
+  statusText.textContent = forceQuickPreview ? 'Uruchamianie szybkiego podgladu...' : 'Uruchamianie skryptu...';
+
+  const fd = new FormData(form);
+  if(document.getElementById('noAudio').checked) fd.set('no_audio','true');
+  if(!document.getElementById('capsToggle').checked) fd.set('caps','false');
+  if(!document.getElementById('randomTiltLines').checked) fd.set('random_tilt_lines','false');
+  if(document.getElementById('glowToggle').checked) fd.set('glow','true');
+  if(!document.getElementById('wobbleToggle').checked) fd.set('wobble','false');
+  if(forceQuickPreview){
+    fd.set('preview_mode','true');
+    fd.set('preview_duration_sec','10');
+    fd.set('preview_start_mode','middle');
+    if(previewMode) previewMode.checked = true;
+    if(previewStartMode) previewStartMode.value = 'middle';
+    const pDur = form.querySelector('[name="preview_duration_sec"]');
+    if(pDur) pDur.value = '10';
+    if(previewStartWrap) previewStartWrap.style.display = 'none';
+  }
+  if(document.getElementById('vadFilter').checked) fd.set('vad_filter','true');
+
+  let resp;
+  try{
+    resp = await fetch('/generate', {method:'POST', body: fd});
+  }catch(err){
+    showError('Nie udało się połączyć z lokalnym serwerem.');
+    if(quickPreviewBtn) quickPreviewBtn.disabled = false;
+    return;
+  }
+  let data;
+  try {
+    data = await resp.json();
+  } catch (_e) {
+    showError('Serwer zwrócił niepoprawną odpowiedź.');
+    if(quickPreviewBtn) quickPreviewBtn.disabled = false;
+    return;
+  }
+  if(!resp.ok){
+    showError(data.error || 'Nieznany błąd.');
+    if(quickPreviewBtn) quickPreviewBtn.disabled = false;
+    return;
+  }
+
+  const jobId = data.job_id;
+  const previewUrl = data.preview_url || null;
+  const timingsUrl = data.timings_url || null;
+  const es = new EventSource('/progress/' + jobId);
+  es.onmessage = (ev)=>{
+    const msg = JSON.parse(ev.data);
+    if(msg.type === 'log'){
+      consoleEl.textContent += msg.message + '\n';
+      consoleEl.scrollTop = consoleEl.scrollHeight;
+      statusText.textContent = msg.message;
+    } else if(msg.type === 'done'){
+      es.close();
+      statusText.textContent = 'Zakończono.';
+      submitBtn.disabled = false;
+      if(quickPreviewBtn) quickPreviewBtn.disabled = false;
+      submitBtn.textContent = 'Generuj napisy';
+      downloadBtn.href = '/download/' + msg.job_id;
+      if(timingsUrl) timingsBtn.href = timingsUrl;
+      if(previewUrl){
+        previewPlayer.src = previewUrl;
+        previewPlayerWrap.style.display = 'block';
+      }
+      result.classList.add('show');
+    } else if(msg.type === 'error'){
+      es.close();
+      showError(msg.message);
+      if(quickPreviewBtn) quickPreviewBtn.disabled = false;
+    }
+  };
+  es.onerror = ()=>{
+    es.close();
+    showError('Przerwano odbior logu z serwera.');
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Generuj napisy';
+    if(quickPreviewBtn) quickPreviewBtn.disabled = false;
+  };
+}
+
+form.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  startRender(false);
+});
+
+if(quickPreviewBtn){
+  quickPreviewBtn.addEventListener('click', ()=>{
+    startRender(true);
+  });
+}
+
+function showError(message){
+  errorBox.textContent = message;
+  errorBox.classList.add('show');
+  submitBtn.disabled = false;
+  if(quickPreviewBtn) quickPreviewBtn.disabled = false;
+  submitBtn.textContent = 'Generuj napisy';
+}
+</script>
+</body>
+</html>

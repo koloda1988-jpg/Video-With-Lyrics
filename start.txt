@@ -1,0 +1,7 @@
+python webui_server.py
+
+cd "G:\Projects\Video With Lyrics\lyric_gui"
+python gui.py
+
+cd "G:\Projects\Video With Lyrics\lyric_gui"
+..venv\Scripts\python.exe gui.py

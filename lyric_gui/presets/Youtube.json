@@ -1,0 +1,22 @@
+{
+  "font": "Anton",
+  "fontsize": "100",
+  "tilt": "0",
+  "dynamic_mode": "random",
+  "color": "#ffffff",
+  "outline": "#000000",
+  "alignment": "5",
+  "margin_v": "140",
+  "fps": "24",
+  "width": "1920",
+  "height": "1080",
+  "model": "large-v3",
+  "device": "cuda",
+  "language": "pl",
+  "lyrics_text": "It’s all just luck... isn't it?\nYeah. Let’s see what they call it.\n\nThey say it’s 99 percent luck, just the roll of the dice\nA random collision of atoms, paying the ultimate price\nThey look at the mountain I climbed and call it a freak of the stars\nThey don’t see the nights in the garage, the invisible scars\nI’m mapping the odds, calculating the weight of the dream\nStitching the edges together, holding the frame at the seam\nIt’s not just a lucky streak, not just the wind at my back\nIt’s every hour I spent while they were sleeping in the sack.\n\nOne percent sweat, ninety-nine in the air...\nYeah...\nChasing the ghost of a win, ‘cause the system isn’t fair!\nLosing the track, is it luck or is it fate?\nI’m crushing the lock, I’m not gonna sit here and wait!\n\nI’m looking at the ledger, balance the sheet, keep it clean\nRunning on caffeine, gasoline, and the ghost of the machine\nThey say \"you’re lucky,\" I say \"I’m focused and cold\"\nTurning the lead in my pocket to something resembling gold\nRemember the name? Remember the fight? Remember the grind?\nI’m leaving the shadow of average, miles and miles behind\nMiles behind...\nI’m building a legacy out of the stones left on the path.\n\nIf luck is a lightning strike, then I’m holding the rod\nTurning the gaze of the universe, challenging fate like a god\nIt’s ninety-nine parts obsession, one part the spin of the wheel\nI don’t leave it to chance, I don’t leave it to fate, I keep it real\nI keep it real...\nThey’re asking me \"how’d you do it?\"—I’m never gonna tell ‘em how\n‘Cause if they knew the truth, they’d see the sweat in the blood\nThat 99 percent luck? Nah, it’s building the flood.\n\nOne percent sweat, ninety-nine in the air...\nChasing the ghost of a win, ‘cause the system isn’t fair!\nLosing the track, is it luck or is it fate?\nI’m crushing the lock, I’m not gonna sit here and wait!\n\nNot luck. Calculation.\nNot chance. Preparation.\nNot a gift. A war.\nA war...\nAnd I’m coming back for more.\n99 PERCENT!!\n\nSo keep your dice. Keep your coins in the jar.\nI know exactly who I am, and I know exactly where we are.\nJust 99... just luck...\nNinety-nine percent work, one percent doubt.\nThat’s what this life is all about.\n...All about.",
+  "max_words": "4",
+  "pop_ms": "150",
+  "no_audio": false,
+  "vad_filter": false,
+  "res_preset": "1920x1080"
+}
