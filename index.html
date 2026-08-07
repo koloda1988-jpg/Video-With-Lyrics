@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video With Lyrics</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Video With Lyrics</h1>
+    <div class="player-wrapper">
+      <video id="video" controls>
+        <track kind="subtitles" src="lyrics.vtt" srclang="en" label="Lyrics" />
+        Your browser does not support the video element.
+      </video>
+      <div class="lyrics-panel" id="lyrics-panel">
+        <div class="lyrics-title">Lyrics</div>
+        <div class="lyrics-lines" id="lyrics-lines"></div>
+      </div>
+    </div>
+    <div class="upload-section">
+      <label class="upload-btn" for="video-file">📂 Open Video</label>
+      <input type="file" id="video-file" accept="video/*" />
+      <label class="upload-btn" for="lyrics-file">🎵 Load Lyrics (.vtt / .lrc)</label>
+      <input type="file" id="lyrics-file" accept=".vtt,.lrc,.txt" />
+    </div>
+  </div>
+  <script src="player.js"></script>
+</body>
+</html>

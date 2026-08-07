@@ -1,0 +1,133 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #0f0f1a;
+  color: #e0e0ff;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.container {
+  width: 100%;
+  max-width: 960px;
+}
+
+h1 {
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 24px;
+  background: linear-gradient(135deg, #a78bfa, #60a5fa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.player-wrapper {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+video {
+  flex: 1 1 480px;
+  width: 100%;
+  max-width: 640px;
+  border-radius: 12px;
+  background: #000;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+.lyrics-panel {
+  flex: 1 1 240px;
+  background: #1a1a2e;
+  border-radius: 12px;
+  padding: 16px;
+  max-height: 360px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.lyrics-title {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #7c7caa;
+  margin-bottom: 12px;
+}
+
+.lyrics-lines {
+  overflow-y: auto;
+  flex: 1;
+  scroll-behavior: smooth;
+}
+
+.lyric-line {
+  padding: 8px 6px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #7a7aaa;
+  transition: color 0.25s, background 0.25s, transform 0.25s;
+  cursor: pointer;
+}
+
+.lyric-line:hover {
+  color: #c0c0f0;
+}
+
+.lyric-line.active {
+  color: #fff;
+  font-weight: 600;
+  background: rgba(167, 139, 250, 0.15);
+  transform: scale(1.02);
+}
+
+.upload-section {
+  margin-top: 20px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.upload-btn {
+  display: inline-block;
+  padding: 10px 20px;
+  background: #2d2d4e;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.2s;
+  border: 1px solid #3d3d6e;
+}
+
+.upload-btn:hover {
+  background: #3d3d6e;
+}
+
+input[type="file"] {
+  display: none;
+}
+
+/* Scrollbar styling */
+.lyrics-lines::-webkit-scrollbar {
+  width: 4px;
+}
+
+.lyrics-lines::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.lyrics-lines::-webkit-scrollbar-thumb {
+  background: #3d3d6e;
+  border-radius: 4px;
+}
